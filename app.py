@@ -40,13 +40,19 @@ Chat history:
 Question: {question}"""
     
     client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"], http_options={"api_version": "v1beta"})
-    try:
-        answer = client.models.generate_content(model="gemini-flash-latest", contents=prompt).text
-    except Exception as e:
-        st.error(str(e))
+    answer = None
+    for model in ["gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-3.5-flash"]:
+        try:
+            answer = client.models.generate_content(model=model, contents=prompt).text
+            break
+        except Exception as e:
+            error = str(e)
+    if answer is None:
+        st.error(error)
         st.stop()
     st.chat_message("assistant").write(answer)
     st.session_state.messages += [
         {"role": "user", "content": question},
         {"role": "assistant", "content": answer},
     ]
+    
