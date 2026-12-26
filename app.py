@@ -38,8 +38,8 @@ Chat history:
 {history}
 
 Question: {question}"""
-
-    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"])
+    
+    client = genai.Client(api_key=st.secrets["GEMINI_API_KEY"], http_options={"api_version": "v1beta"})
     try:
         answer = client.models.generate_content(model="gemini-flash-latest", contents=prompt).text
     except Exception as e:
